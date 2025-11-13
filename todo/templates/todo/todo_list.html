@@ -1,0 +1,147 @@
+{% extends 'todo/base.html' %} {% block content %}
+
+<div
+  class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 animate-fade-in">
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-bold text-slate-800 dark:text-white">My Todos</h1>
+    <button
+      id="theme-toggle"
+      class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+      <span class="hidden dark:inline">Light ☀️</span>
+      <span class="dark:hidden">Dark 🌒</span>
+    </button>
+  </div>
+
+  <!-- Add Todo Form -->
+  <form method="post" class="mb-8">
+    {% csrf_token %}
+    <div class="flex gap-3">
+      {{ form.title }}
+      <button
+        type="submit"
+        class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-md transition transform hover:scale-105">
+        Add Task
+      </button>
+    </div>
+  </form>
+
+  <!-- Todo List -->
+  <ul class="space-y-3">
+    {% for todo in todos %}
+    <li
+      class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700 rounded-xl hover:shadow-md transition-all duration-200 animate-fade-in">
+      <label class="flex items-center gap-3 cursor-pointer flex-1">
+        <input
+          type="checkbox"
+          {%
+          if
+          todo.completed
+          %}checked{%
+          endif
+          %}
+          form="toggle-form-{{ todo.pk }}"
+          class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500" />
+        <span
+          class="{% if todo.completed %}line-through text-slate-500 dark:text-slate-400{% else %}text-slate-800 dark:text-slate-200{% endif %} font-medium">
+          {{ todo.title }}
+        </span>
+      </label>
+
+      <div class="flex gap-2">
+        <!-- Toggle Form -->
+        <form
+          id="toggle-form-{{ todo.pk }}"
+          method="post"
+          action="{% url 'toggle_todo' todo.pk %}"
+          class="inline">
+          {% csrf_token %}
+        </form>
+
+        <!-- Delete Form -->
+        <form
+          method="post"
+          action="{% url 'delete_todo' todo.pk %}"
+          class="inline">
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="text-red-500 hover:text-red-600 font-medium text-sm transition">
+            Delete
+          </button>
+        </form>
+      </div>
+    </li>
+    {% empty %}
+    <li class="text-center text-slate-500 dark:text-slate-400 py-8">
+      <p class="text-lg">No tasks yet. <br />Add one above to get started!</p>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <!-- Stats -->
+  {% if todos %}
+  <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700">
+    <p class="text-sm text-slate-600 dark:text-slate-400">
+      <strong>{{ todos|length }}</strong> task{{ todos|length|pluralize }} •
+      <strong>{{ todos.filter|length }}</strong> completed
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Dark Mode Toggle Script -->
+<script>
+  const toggle = document.getElementById("theme-toggle");
+  const html = document.documentElement;
+
+  // Load saved theme
+  if (
+    localStorage.theme === "dark" ||
+    (!("theme" in localStorage) &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches)
+  ) {
+    html.classList.add("dark");
+  }
+
+  toggle.addEventListener("click", () => {
+    html.classList.toggle("dark");
+    localStorage.theme = html.classList.contains("dark") ? "dark" : "light";
+  });
+</script>
+
+<style>
+  /* Text input styling */
+  input[type="text"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background-color: #ffffff;
+    color: #0f172a;
+    placeholder: #94a3b8;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+  input[type="text"]:focus {
+    border-color: transparent;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+    ring: 2px solid #6366f1;
+  }
+  .dark input[type="text"] {
+    border-color: #475569;
+    background-color: #1e293b;
+    color: #f8fafc;
+  }
+  .dark input[type="text"]::placeholder {
+    color: #94a3b8;
+  }
+
+  /* Checkbox checked state */
+  input[type="checkbox"]:checked {
+    background-color: #6366f1 !important;
+    border-color: #6366f1 !important;
+  }
+</style>
+{% endblock %}
